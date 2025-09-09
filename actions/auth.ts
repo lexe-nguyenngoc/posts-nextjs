@@ -1,16 +1,12 @@
 "use server";
 import bcrypt from "bcrypt";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 
 import db from "@/database/db";
 
-import { ACCESS_COOKIE, BASE_COOKIE } from "@/constants/auth";
-
 import { BaseError } from "@/lib/error";
 import asyncHandler from "@/lib/handlers/asyncHandler";
-import { signAccessToken } from "@/lib/jwt";
 import { signInSchema, signUpSchema } from "@/lib/validation";
+import { signIn, signOut } from "@/auth";
 
 export const signUpAction = asyncHandler(async (data: SignUpParams) => {
   const { email, password, username } = signUpSchema.parse(data);
@@ -30,40 +26,45 @@ export const signUpAction = asyncHandler(async (data: SignUpParams) => {
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);
-  const newUser = await db.user.create({
+  await db.user.create({
     data: { email, username, password: hashedPassword }
   });
 
-  const accessToken = signAccessToken({ id: newUser.id });
+  await signIn("credentials", {
+    email,
+    password,
+    redirect: false
+  });
 
-  const cookie = await cookies();
-  cookie.set(ACCESS_COOKIE, accessToken, BASE_COOKIE);
-
-  return {};
+  return null;
 });
 
 export const logoutAction = async () => {
-  const cookie = await cookies();
-  cookie.delete(ACCESS_COOKIE);
-
-  redirect("/sign-in");
+  await signOut();
 };
 
 export const signInAction = asyncHandler(async (params: SignInParams) => {
   const { email, password } = signInSchema.parse(params);
 
-  const existingUser = await db.user.findFirst({ where: { email } });
+  const existingUser = await db.user.findFirst({
+    where: { email },
+    select: { id: true, email: true, username: true, password: true }
+  });
   if (!existingUser)
     throw new BaseError(401, "Your email or password isn't correct!");
 
-  const passwordMatch = await bcrypt.compare(password, existingUser.password);
+  const { password: hashedPassword, ...userInfo } = existingUser;
+
+  const passwordMatch = await bcrypt.compare(password, hashedPassword);
   if (!passwordMatch)
     throw new BaseError(401, "Your email or password isn't correct!");
 
-  const accessToken = signAccessToken({ id: existingUser.id });
-
-  const cookie = await cookies();
-  cookie.set(ACCESS_COOKIE, accessToken, BASE_COOKIE);
-
-  return {};
+  return userInfo;
 });
+
+export const signInWithCredentials = asyncHandler(
+  async (params: SignInParams) => {
+    await signIn("credentials", { ...params, redirect: false });
+    return null;
+  }
+);

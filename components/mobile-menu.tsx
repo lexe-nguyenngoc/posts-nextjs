@@ -5,8 +5,10 @@ import { Button } from "./ui/button";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NAV_BARS } from "@/constants/navbar";
+import { usePathname } from "next/navigation";
 
 const MobileMenu = () => {
+  const pathName = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
@@ -26,7 +28,10 @@ const MobileMenu = () => {
               <Link
                 key={x.id}
                 href={x.href}
-                className="block py-2 text-sm font-medium hover:text-primary transition-colors"
+                className={cn(
+                  "text-sm font-medium text-gray-500 hover:text-primary transition-colors block py-2",
+                  { "font-bold text-primary": x.href === pathName }
+                )}
                 onClick={() => setIsMenuOpen(false)}
               >
                 {x.label}

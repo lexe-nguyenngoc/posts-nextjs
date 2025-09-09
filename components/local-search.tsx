@@ -1,54 +1,63 @@
 "use client";
 
-import { BrushCleaning, Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 import { formUrlQuery } from "@/lib/url";
-import { cn } from "@/lib/utils";
 
 import { Input } from "./ui/input";
 
-const LocalSearch = () => {
+interface LocalSearchProps {
+  route: string;
+}
+
+const LocalSearch = ({ route }: LocalSearchProps) => {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const query = searchParams.get("search") || "";
 
-  const [searchQuery, setSearchQuery] = useState(query);
+  const debouncedRef = useRef<NodeJS.Timeout | null>(null);
 
-  const handleCleanSearch = () => {
-    const newUrl = formUrlQuery({
-      paramsStr: searchParams.toString(),
-      removeKeys: ["search"]
-    });
+  const handleSearchChange = (value: string) => {
+    if (debouncedRef.current) {
+      clearTimeout(debouncedRef.current);
+      debouncedRef.current = null;
+    }
 
-    router.push(newUrl, { scroll: false });
-    return;
-  };
-
-  useEffect(() => {
-    const delayDebounceFn = setTimeout(() => {
-      if (searchQuery) {
+    debouncedRef.current = setTimeout(() => {
+      if (value) {
         const newUrl = formUrlQuery({
           paramsStr: searchParams.toString(),
           addObj: {
-            search: searchQuery
+            search: value
           },
-          removeKeys: ["page", "limit"]
+          removeKeys: ["page"]
         });
 
         router.push(newUrl, { scroll: false });
         return;
       }
-    }, 300);
 
-    return () => clearTimeout(delayDebounceFn);
-  }, [searchQuery, router, searchParams, pathname]);
+      if (pathname === route) {
+        const newUrl = formUrlQuery({
+          paramsStr: searchParams.toString(),
+          removeKeys: ["search"]
+        });
+        router.push(newUrl, { scroll: false });
+      }
+    }, 300);
+  };
 
   useEffect(() => {
-    setSearchQuery(query);
-  }, [query]);
+    return () => {
+      if (debouncedRef.current) {
+        clearTimeout(debouncedRef.current);
+        debouncedRef.current = null;
+      }
+    };
+  }, []);
 
   return (
     <div className="relative max-w-md">
@@ -56,16 +65,9 @@ const LocalSearch = () => {
       <Input
         type="text"
         placeholder="Search posts by title, or content..."
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
+        defaultValue={query}
+        onChange={(e) => handleSearchChange(e.target.value)}
         className="pl-10 bg-background border-border"
-      />
-      <BrushCleaning
-        className={cn(
-          "absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer h-0 w-0",
-          { "h-4 w-4": searchQuery }
-        )}
-        onClick={handleCleanSearch}
       />
     </div>
   );

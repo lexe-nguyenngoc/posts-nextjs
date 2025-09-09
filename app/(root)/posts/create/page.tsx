@@ -1,14 +1,14 @@
 import { redirect } from "next/navigation";
 import type React from "react";
 
-import { auth } from "@/lib/auth";
-
 import CreatePostForm from "@/components/forms/create-post-form";
 
-const CreatePost = async () => {
-  const user = await auth();
+import authenticate from "@/lib/authenticate";
 
-  if (!user.isAuth) return redirect("/sign-in");
+const CreatePost = async () => {
+  const session = await authenticate();
+
+  if (!session.isActive) return redirect("/sign-in");
 
   return (
     <div className="bg-background p-6">

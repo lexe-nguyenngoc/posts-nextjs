@@ -8,8 +8,9 @@ type ActionResponse<T = null> = {
   status?: number;
 };
 
-interface JWTPayload {
-  id: string;
+interface Credentials {
+  email: string;
+  password: string;
 }
 
 interface Pagination {
@@ -26,6 +27,12 @@ interface UserInfo {
   id: string;
   email: string;
   username: string;
+}
+
+interface SessionInfo {
+  id: string;
+  email: string;
+  name: string;
 }
 
 interface FilterOption {

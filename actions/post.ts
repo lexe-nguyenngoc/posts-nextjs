@@ -5,10 +5,10 @@ import { Prisma } from "@/generated/prisma";
 
 import db from "@/database/db";
 
-import { auth } from "@/lib/auth";
 import { BaseError } from "@/lib/error";
 import asyncHandler from "@/lib/handlers/asyncHandler";
 import { createPostSchema } from "@/lib/validation";
+import authenticate from "@/lib/authenticate";
 
 const filterCriteria: Record<string, Prisma.PostOrderByWithRelationInput> = {
   latest: { createdAt: "desc" },
@@ -41,12 +41,13 @@ export const getPosts = asyncHandler(
 );
 
 export const createNewPost = asyncHandler(async (params: CreatePostParams) => {
-  const user = await auth();
-  if (!user.isAuth || !user.userInfo) throw new BaseError(401, "Unauthorized");
+  const session = await authenticate();
+
+  if (!session.isActive) throw new BaseError(401, "Unauthorized");
 
   const { title, content } = createPostSchema.parse(params);
   const newPost = await db.post.create({
-    data: { title, content, authorId: user.userInfo.id }
+    data: { title, content, authorId: session.user.id }
   });
 
   return newPost;
@@ -68,11 +69,12 @@ export const getPostDetail = asyncHandler(async (id: string) => {
 });
 
 export const comment = asyncHandler(async (postId: string, content: string) => {
-  const user = await auth();
-  if (!user.isAuth || !user.userInfo) throw new BaseError(401, "Unauthorized");
+  const session = await authenticate();
+
+  if (!session.isActive) throw new BaseError(401, "Unauthorized");
 
   const comment = await db.comment.create({
-    data: { content, postId, authorId: user.userInfo.id }
+    data: { content, postId, authorId: session.user.id }
   });
   revalidatePath("/posts/" + postId);
   return comment;

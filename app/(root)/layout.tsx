@@ -1,5 +1,7 @@
-import Header from "@/components/header";
+import { SessionProvider } from "next-auth/react";
 import React from "react";
+
+import Header from "@/components/header";
 
 const RootLayout = ({
   children
@@ -7,11 +9,11 @@ const RootLayout = ({
   children: React.ReactNode;
 }>) => {
   return (
-    <>
+    <SessionProvider>
       <Header />
 
       {children}
-    </>
+    </SessionProvider>
   );
 };
 

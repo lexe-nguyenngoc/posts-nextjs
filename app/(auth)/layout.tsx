@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
+import authenticate from "@/lib/authenticate";
 import { redirect } from "next/navigation";
 
 export default async function RootLayout({
@@ -6,8 +6,9 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const user = await auth();
+  const session = await authenticate();
 
-  if (user.isAuth) return redirect("/");
+  if (!session) return redirect("/");
+
   return children;
 }

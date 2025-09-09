@@ -1,7 +1,13 @@
-import { describe, expect, it } from "vitest";
 import z from "zod";
 
-import { BaseError } from "../error";
+vi.mock("next-auth", () => {
+  class CredentialsSignin extends Error {}
+  return {
+    CredentialsSignin
+  };
+});
+
+import { BaseError, InvalidCredentialsError } from "../error";
 import asyncHandler from "./asyncHandler";
 
 describe("asyncHandler()", () => {
@@ -47,6 +53,18 @@ describe("asyncHandler()", () => {
       status: 400,
       success: false,
       error: { message: "✖ This field is required\n  → at name" }
+    });
+  });
+
+  it("should return error response when an async fn throw InvalidCredentialsError", async () => {
+    const data = await asyncHandler(async () => {
+      throw new InvalidCredentialsError("InvalidCredentialsError");
+    })();
+
+    expect(data).toMatchObject({
+      status: 400,
+      success: false,
+      error: { message: "InvalidCredentialsError" }
     });
   });
 });

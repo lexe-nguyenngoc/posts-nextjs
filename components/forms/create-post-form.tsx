@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import z from "zod";
+import { RefreshCcw } from "lucide-react";
 
 import { createNewPost } from "@/actions/post";
 import { createPostSchema } from "@/lib/validation";
@@ -93,8 +94,19 @@ const CreatePostForm = () => {
               </Alert>
             )}
 
-            <Button type="submit" className="w-full">
-              Submit
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={form.formState.isSubmitting}
+            >
+              {form.formState.isSubmitting ? (
+                <>
+                  <RefreshCcw className="mr-2 size-4 animate-spin" />
+                  Submitting
+                </>
+              ) : (
+                "Submit"
+              )}
             </Button>
           </form>
         </Form>

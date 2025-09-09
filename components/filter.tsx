@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 
 import {
   Select,
@@ -24,8 +24,11 @@ const Filter = ({ options }: FilterProps) => {
   const searchParams = useSearchParams();
 
   const paramsFilter = searchParams.get("filter");
+  const [value, setValue] = useState<string>(paramsFilter ?? options[0].value);
 
   const handleUpdateParams = (value: string) => {
+    setValue(value);
+
     const newUrl = formUrlQuery({
       paramsStr: searchParams.toString(),
       addObj: { filter: value }
@@ -34,22 +37,15 @@ const Filter = ({ options }: FilterProps) => {
   };
 
   return (
-    <Select
-      onValueChange={handleUpdateParams}
-      value={paramsFilter || options[0].value}
-    >
-      <SelectTrigger className="w-[180px]">
+    <Select onValueChange={handleUpdateParams} value={value}>
+      <SelectTrigger className="w-[180px]" aria-label="filter">
         <SelectValue placeholder="Select a filter" />
       </SelectTrigger>
       <SelectContent>
         <SelectGroup>
           <SelectLabel>Filter</SelectLabel>
           {options.map((option) => (
-            <SelectItem
-              key={option.value}
-              value={option.value}
-              defaultChecked={option.value === paramsFilter}
-            >
+            <SelectItem key={option.value} value={option.value}>
               {option.label}
             </SelectItem>
           ))}

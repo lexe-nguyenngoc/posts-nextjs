@@ -1,12 +1,22 @@
 import { render, within } from "@testing-library/react";
+
 import DataRenderer from "./data-renderer";
 
 describe("<DataRenderer />", () => {
+  const empty = {
+    message: "Empty Message",
+    button: {
+      href: "/",
+      label: "Clear button"
+    }
+  };
+
   it("should render data list", () => {
     const data = ["a", "b", "c"];
+
     const element = render(
       <DataRenderer
-        empty={{ message: "Empty Message" }}
+        empty={empty}
         data={data}
         render={(data) => (
           <ul>
@@ -27,11 +37,11 @@ describe("<DataRenderer />", () => {
     expect(texts).toEqual(data);
   });
 
-  it("should render np data found", () => {
+  it("should render not data found", () => {
     const data: string[] = [];
     const element = render(
       <DataRenderer
-        empty={{ message: "Empty Message" }}
+        empty={empty}
         data={data}
         render={(data) => (
           <ul>
@@ -49,9 +59,9 @@ describe("<DataRenderer />", () => {
     expect(element.getByText("Empty Message")).toBeInTheDocument();
 
     const link = element.getByRole("link", {
-      name: /clear search and show all posts/i
+      name: empty.button.label
     });
     expect(link).toBeVisible();
-    expect(link).toHaveAttribute("href", "/");
+    expect(link).toHaveAttribute("href", empty.button.href);
   });
 });

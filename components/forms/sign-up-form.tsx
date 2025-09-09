@@ -1,9 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { RefreshCcw } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import z from "zod";
-import Link from "next/link";
+
+import { signUpAction } from "@/actions/auth";
+import { signUpSchema } from "@/lib/validation";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -14,7 +19,6 @@ import {
   CardHeader,
   CardTitle
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import {
   Form,
   FormControl,
@@ -23,9 +27,7 @@ import {
   FormLabel,
   FormMessage
 } from "@/components/ui/form";
-import { signUpAction } from "@/actions/auth";
-import { signUpSchema } from "@/lib/validation";
-import { useRouter } from "next/navigation";
+import { Input } from "@/components/ui/input";
 
 type SignUpSchemaType = z.infer<typeof signUpSchema>;
 
@@ -114,8 +116,19 @@ const SignUpForm = () => {
               </Alert>
             )}
 
-            <Button type="submit" className="w-full">
-              Submit
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={form.formState.isSubmitting}
+            >
+              {form.formState.isSubmitting ? (
+                <>
+                  <RefreshCcw className="mr-2 size-4 animate-spin" />
+                  Submitting
+                </>
+              ) : (
+                "Submit"
+              )}
             </Button>
           </form>
         </Form>

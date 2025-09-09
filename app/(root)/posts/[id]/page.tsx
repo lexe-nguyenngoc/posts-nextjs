@@ -1,19 +1,19 @@
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { getPostDetail } from "@/actions/post";
+import authenticate from "@/lib/authenticate";
+import formatDate from "@/lib/date";
 
 import CommentForm from "@/components/forms/comment-form";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
 
 const PostDetail = async ({ params }: RouteParams) => {
-  const { id } = await params;
-  const user = await auth();
+  const [{ id }, session] = await Promise.all([params, authenticate()]);
 
   const response = await getPostDetail(id);
 
@@ -25,7 +25,6 @@ const PostDetail = async ({ params }: RouteParams) => {
 
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-8">
-      {/* Back button */}
       <Link
         href="/"
         className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors"
@@ -34,7 +33,6 @@ const PostDetail = async ({ params }: RouteParams) => {
         Back to posts
       </Link>
 
-      {/* Post header */}
       <div className="space-y-4">
         <h1 className="text-4xl font-bold text-foreground leading-tight text-balance">
           {data.title}
@@ -55,11 +53,7 @@ const PostDetail = async ({ params }: RouteParams) => {
                 {data.author.username}
               </p>
               <p className="text-sm text-muted-foreground">
-                {new Date(data.createdAt).toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric"
-                })}
+                {formatDate(data.updatedAt)}
               </p>
             </div>
           </div>
@@ -91,7 +85,7 @@ const PostDetail = async ({ params }: RouteParams) => {
           Comments ({data.comments.length})
         </h2>
 
-        {user.isAuth && <CommentForm postId={id} />}
+        {session.isActive && <CommentForm postId={id} />}
 
         <div className="space-y-4">
           {data.comments.map((comment) => (
@@ -111,7 +105,9 @@ const PostDetail = async ({ params }: RouteParams) => {
                       <div>
                         <p className="font-medium text-foreground">
                           {comment.author.username}{" "}
-                          {user.userInfo?.id === comment.authorId && "(You)"}
+                          {session.isActive &&
+                            session.user?.id === comment.authorId &&
+                            "(You)"}
                         </p>
                         <p className="text-sm text-muted-foreground">
                           {new Date(comment.createdAt).toLocaleDateString()}

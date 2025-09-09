@@ -1,5 +1,6 @@
 import z, { ZodError } from "zod";
-import { BaseError } from "../error";
+
+import { BaseError, InvalidCredentialsError } from "../error";
 
 type Callback<TParams extends unknown[], TResult> = (
   ...args: TParams
@@ -29,6 +30,14 @@ const asyncHandler =
           status: error.statusCode,
           success: false,
           error: { message: error.message }
+        };
+      }
+
+      if (error instanceof InvalidCredentialsError) {
+        return {
+          status: 400,
+          success: false,
+          error: { message: error.error }
         };
       }
 

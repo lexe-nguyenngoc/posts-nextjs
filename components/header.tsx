@@ -1,9 +1,11 @@
+"use client";
+
 import { LogOut } from "lucide-react";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 
 import { logoutAction } from "@/actions/auth";
 import { NAV_BARS } from "@/constants/navbar";
-import { auth } from "@/lib/auth";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,9 +17,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import MobileMenu from "@/components/mobile-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 
-const Header = async () => {
-  const user = await auth();
+const Header = () => {
+  const session = useSession();
+  const pathName = usePathname();
+
+  console.log(pathName);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -36,7 +43,10 @@ const Header = async () => {
             <Link
               key={x.id}
               href={x.href}
-              className="text-sm font-medium hover:text-primary transition-colors"
+              className={cn(
+                "text-sm font-medium text-gray-500 hover:text-primary transition-colors",
+                { "font-bold text-primary": x.href === pathName }
+              )}
             >
               {x.label}
             </Link>
@@ -44,7 +54,7 @@ const Header = async () => {
         </nav>
 
         <div className="flex items-center space-x-4">
-          {user.isAuth ? (
+          {session.data?.user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -52,16 +62,18 @@ const Header = async () => {
                   className="relative h-8 w-8 rounded-full"
                 >
                   <Avatar className="h-8 w-8">
-                    <AvatarFallback>{"Lexedev".charAt(0)}</AvatarFallback>
+                    <AvatarFallback>
+                      {session.data.user.name?.charAt(0)}
+                    </AvatarFallback>
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-56" align="end" forceMount>
                 <div className="flex items-center justify-start gap-2 p-2">
                   <div className="flex flex-col space-y-1 leading-none">
-                    <p className="font-medium">lexedev</p>
+                    <p className="font-medium"> {session.data.user.name}</p>
                     <p className="w-[200px] truncate text-sm text-muted-foreground">
-                      ngocle.ng1001@gmail.com
+                      {session.data.user.email}
                     </p>
                   </div>
                 </div>

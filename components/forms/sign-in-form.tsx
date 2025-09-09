@@ -1,9 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { RefreshCcw } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import z from "zod";
-import Link from "next/link";
+
+import { signInWithCredentials } from "@/actions/auth";
+import { signInSchema } from "@/lib/validation";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -14,7 +19,6 @@ import {
   CardHeader,
   CardTitle
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import {
   Form,
   FormControl,
@@ -23,9 +27,7 @@ import {
   FormLabel,
   FormMessage
 } from "@/components/ui/form";
-import { signInAction } from "@/actions/auth";
-import { signInSchema } from "@/lib/validation";
-import { useRouter } from "next/navigation";
+import { Input } from "@/components/ui/input";
 
 type SignInSchemaType = z.infer<typeof signInSchema>;
 
@@ -41,7 +43,7 @@ const SignInForm = () => {
   });
 
   const handleSubmit = async (data: SignInSchemaType) => {
-    const response = await signInAction({ ...data });
+    const response = await signInWithCredentials(data);
 
     if (response.success) {
       return router.push("/");
@@ -103,8 +105,19 @@ const SignInForm = () => {
               </Alert>
             )}
 
-            <Button type="submit" className="w-full">
-              Submit
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={form.formState.isSubmitting}
+            >
+              {form.formState.isSubmitting ? (
+                <>
+                  <RefreshCcw className="mr-2 size-4 animate-spin" />
+                  Submitting
+                </>
+              ) : (
+                "Submit"
+              )}
             </Button>
           </form>
         </Form>
@@ -121,8 +134,8 @@ const SignInForm = () => {
           </p>
         </div>
 
-        <div className="mt-6 p-3 bg-muted rounded-lg">
-          <p className="text-xs text-muted-foreground text-center">
+        <div className="mt-6 p-3 bg-blue-50 rounded-lg">
+          <p className="text-xs text-center">
             Demo credentials: demo@example.com / password
           </p>
         </div>

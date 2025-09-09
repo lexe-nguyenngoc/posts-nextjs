@@ -1,5 +1,7 @@
 import { render } from "@testing-library/react";
 
+import formatDate from "@/lib/date";
+
 import PostCard from "./post-card";
 
 describe("<PostCard />", () => {
@@ -22,11 +24,9 @@ describe("<PostCard />", () => {
 
     expect(element.getByText(post.title)).toBeInTheDocument();
     expect(element.getByText(post.author.username)).toBeInTheDocument();
-    expect(
-      element.getByText(new Date(post.createdAt).toLocaleDateString())
-    ).toBeInTheDocument();
+    expect(element.getByText(formatDate(post.updatedAt))).toBeInTheDocument();
 
-    const link = element.getByRole("link", { name: /read more/i });
+    const link = element.getByRole("link", { name: /read post/i });
     expect(link).toBeVisible();
     expect(link).toHaveAttribute("href", expect.stringContaining(post.id));
   });
